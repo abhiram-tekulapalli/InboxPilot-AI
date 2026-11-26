@@ -1,7 +1,7 @@
 # InboxPilot AI 🚀
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/abhiram-tekulapalli/project_readme_assets/main/header.svg" alt="InboxPilot AI" width="100%" />
+  <img src="assets/readme_assets/header.svg" alt="InboxPilot AI" width="100%" />
 </p>
 
 <p align="center">
@@ -152,5 +152,5 @@ Released under the **Apache-2.0 License** — see [LICENSE](LICENSE) for details
 ---
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/abhiram-tekulapalli/project_readme_assets/main/footer.svg" alt="Footer" width="100%" />
+  <img src="assets/readme_assets/footer.svg" alt="Footer" width="100%" />
 </p>
