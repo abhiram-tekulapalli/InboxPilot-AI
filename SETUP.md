@@ -124,7 +124,7 @@ Once you add `TELEGRAM_BOT_TOKEN` in Step 7 below, you can run `retrieveTelegram
 
 ## Step 7: Add All Keys to Apps Script `Script Properties`
 
-You never hardcode API keys inside the `.gs` code files. Instead, store them in Apps Script's encrypted **Script Properties** vault:
+You never hardcode API keys inside the `.gs` code files. Instead, store them in Apps Script's **Script Properties** (visible only to project editors — treat it as access-controlled configuration, not an encrypted vault):
 
 1. In your **Google Apps Script** browser tab, click the **Gear icon ⚙️ (`Project Settings`)** on the far-left sidebar.
 2. Scroll down to the bottom section titled **Script Properties**.

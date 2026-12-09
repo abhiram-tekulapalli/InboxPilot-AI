@@ -28,7 +28,7 @@ Designed for university students and developers receiving high volumes of daily 
 
 | Feature | Description |
 |---------|-------------|
-| 🔒 **Strict Read-Only Gmail Security** | `gmail.readonly` scope only — uses Gmail History API for fast incremental sync of `INBOX` and `SPAM` without ever modifying, deleting, archiving, or marking emails as read |
+| 🔒 **Strict Read-Only Gmail Security** | `gmail.readonly` for Google mail — uses Gmail History API for fast incremental sync of `INBOX` and `SPAM` without ever modifying, deleting, archiving, or marking emails as read. The script also holds `spreadsheets`, `script.external_request` and `script.scriptapp`; see the security section |
 | 🧠 **Dual AI Classification Engine** | **4 Priority Levels**: `CRITICAL`, `HIGH`, `NORMAL`, `LOW` (anti-hype guards prevent marketing "URGENT SALE" from being marked critical) • **15 Subject Categories**: University/Academics, Placement/Recruitment, GitHub/Dev Tools, Finance/Banking, Bills/Payments, Government/Official, Personal Communication, Security Notifications, Shopping/Orders, Travel/Bookings, Newsletters, Promotions, Social/Events, Spam/Phishing, Other |
 | 🕵️ **Sender Intelligence & Anti-Spoofing** | 8 sender groups, lifetime frequency tracking in **Sender Directory**, manual overrides in **Sender Rules** (exact email > domain rules), display-name spoofing detection |
 | ✅ **Action Required & Deadline Extraction** | `Asia/Kolkata` timezone — identifies actionable tasks (`PENDING`/`COMPLETED`/`DISMISSED`), extracts explicit/relative deadlines to ISO-8601, flags ambiguous deadlines |
@@ -74,7 +74,7 @@ Google Sheets Database (6 Tabs: Dashboard, Emails, Sender Directory, Sender Rule
 
 | # | File | Description |
 |---|------|-------------|
-| 1 | `appsscript.json` | Project manifest (`Asia/Kolkata` timezone, V8 runtime, Advanced Gmail Service v1, minimal read-only scopes) |
+| 1 | `appsscript.json` | Project manifest (`Asia/Kolkata` timezone, V8 runtime, Advanced Gmail Service v1; Gmail access is read-only, plus Sheets, external-request and trigger scopes) |
 | 2 | `Config.gs` | Configuration keys, defaults, 15 categories, 8 sender groups, `validateConfiguration()` |
 | 3 | `Utils.gs` | Timezone formatting, Base64URL decoding, HTML-to-text stripper, RFC 2822 sender parser, Telegram HTML escaper |
 | 4 | `GmailService.gs` | Read-only Gmail API wrapper (`Users.getProfile`, `History.list`, `Messages.list`, `Messages.get`, MIME parser) |
@@ -138,7 +138,7 @@ Reload your Sheet to access the custom **InboxPilot AI** menu:
 
 ## 🛡️ Security & Privacy
 
-- **Least-Privilege OAuth**: Only `https://www.googleapis.com/auth/gmail.readonly`
+- **Least-Privilege OAuth**: `gmail.readonly`, plus `spreadsheets` (the Sheets database), `script.external_request` (Gemini and Telegram only) and `script.scriptapp` (trigger management). Gmail access is read-only; the script never modifies, deletes, archives or marks mail as read.
 - **Zero Hardcoded Secrets**: All API keys/tokens in Apps Script `PropertiesService`
 - **Prompt Injection Defense**: Email content wrapped in explicit untrusted delimiters, HTML/scripts stripped before classification
 - **No Attachment Execution**: V1 strictly ignores email attachments during MIME traversal

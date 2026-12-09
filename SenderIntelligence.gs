@@ -242,7 +242,7 @@ function inferOrganizationFromDomain(domain, displayName) {
   if (parts.length >= 2) {
     // Strip common subdomains like mail, notifications, noreply, alerts, em
     const filtered = parts.filter(function(p) {
-      return ['mail', 'email', 'notifications', 'notify', 'alerts', 'alert', 'info', 'news', 'em', ' bounce'].indexOf(p) === -1;
+      return ['mail', 'email', 'notifications', 'notify', 'alerts', 'alert', 'info', 'news', 'em', 'bounce'].indexOf(p) === -1;
     });
     const core = filtered.length >= 2 ? filtered[0] : parts[0];
     return core.charAt(0).toUpperCase() + core.slice(1);

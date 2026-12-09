@@ -274,11 +274,15 @@ function discoverAndSaveWorkingGeminiModel() {
     };
   }
 
-  const listUrl = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(config.geminiApiKey);
+  const listUrl = GEMINI_API_BASE_URL.replace(/models\/$/, 'models');
   const discoveredFlashModels = [];
 
   try {
-    const listRes = UrlFetchApp.fetch(listUrl, { method: 'get', muteHttpExceptions: true });
+    const listRes = UrlFetchApp.fetch(listUrl, {
+      method: 'get',
+      headers: { 'x-goog-api-key': config.geminiApiKey },
+      muteHttpExceptions: true
+    });
     if (listRes.getResponseCode() === 200) {
       const parsed = safeParseJson(listRes.getContentText());
       if (parsed && parsed.models && parsed.models.length > 0) {
@@ -336,11 +340,12 @@ function discoverAndSaveWorkingGeminiModel() {
   for (let c = 0; c < priorityCandidates.length; c++) {
     const candidateModel = priorityCandidates[c];
     const testUrl = GEMINI_API_BASE_URL + encodeURIComponent(candidateModel) +
-      ':generateContent?key=' + encodeURIComponent(config.geminiApiKey);
+      ':generateContent';
     try {
       const resp = UrlFetchApp.fetch(testUrl, {
         method: 'post',
         contentType: 'application/json',
+        headers: { 'x-goog-api-key': config.geminiApiKey },
         payload: JSON.stringify(testPayload),
         muteHttpExceptions: true
       });
@@ -397,7 +402,7 @@ function invokeGeminiApi(payload, maxAttempts) {
 
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const url = GEMINI_API_BASE_URL + encodeURIComponent(activeModel) +
-      ':generateContent?key=' + encodeURIComponent(config.geminiApiKey);
+      ':generateContent';
 
     try {
       const response = UrlFetchApp.fetch(url, {
@@ -467,7 +472,7 @@ function invokeGeminiApi(payload, maxAttempts) {
         text: '',
         rateLimited: false,
         statusCode: statusCode,
-        error: 'Gemini API HTTP ' + statusCode + ' (model: ' + activeModel + '): ' + responseBody.substring(0, 300)
+        error: 'Gemini API HTTP ' + statusCode + ' (model: ' + activeModel + ')'
       };
     } catch (fetchErr) {
       if (attempt < attempts) {
@@ -479,17 +484,7 @@ function invokeGeminiApi(payload, maxAttempts) {
         text: '',
         rateLimited: false,
         statusCode: 0,
-        error: 'Network error calling Gemini API: ' + (fetchErr && fetchErr.message ? fetchErr.message : String(fetchErr))
-      };
-    }
-  }
-      }
-      return {
-        ok: false,
-        text: '',
-        rateLimited: false,
-        statusCode: 0,
-        error: 'Network error calling Gemini API: ' + (fetchErr && fetchErr.message ? fetchErr.message : String(fetchErr))
+        error: 'Network error calling Gemini API: ' + describeFetchError(fetchErr)
       };
     }
   }
@@ -501,6 +496,21 @@ function invokeGeminiApi(payload, maxAttempts) {
     statusCode: 0,
     error: 'Exhausted Gemini API retry attempts.'
   };
+}
+
+/**
+ * Builds a provider error message without echoing the request URL (which may
+ * carry credentials) or the response body into Sheets-resident error cells.
+ * @param {*} err Thrown UrlFetch error.
+ * @return {string} Sanitised description.
+ */
+function describeFetchError(err) {
+  const raw = err && err.message ? String(err.message) : String(err);
+  return raw
+    .replace(/[?&]key=[^&\s"'<>]+/gi, 'key=REDACTED')
+    .replace(/\/bot\d+:[A-Za-z0-9_-]+/g, '/botREDACTED')
+    .replace(/(AIza[A-Za-z0-9_-]{10,})/g, 'AIzaREDACTED')
+    .substring(0, 200);
 }
 
 /**

@@ -98,8 +98,9 @@ function generateAndSendDailyDigest(targetDateOpt, options) {
 
   appendDailyReportRecord(summaryRecord);
 
-  // Mark daily digest as sent for today only if Telegram confirmed delivery (and not just a manual test for a past date)
-  if (sendResult.ok && !isTestRun && !config.dryRun) {
+  // Mark the digest as sent for today whenever it was built for today's date.
+  // Without this, DRY_RUN mode rebuilds and re-sends the digest on every cycle.
+  if (!isTestRun) {
     setSyncState(STATE_KEYS.LAST_DIGEST_SENT_DATE, reportDate);
   }
 

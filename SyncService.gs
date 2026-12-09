@@ -153,10 +153,10 @@ function processQueuedEmailsBatch(startTimeMs) {
       metrics.apiFailures++;
 
       if (classificationRes.rateLimited) {
-        // Defer remaining tasks to the next 5-minute scheduled execution without incrementing permanent failure
+        // Count the deferral so a permanently rate-limited row eventually stops retrying.
         markEmailRowFailedOrRetry(
           item.rowNumber,
-          item.retryCount,
+          item.retryCount + 1,
           config.maxRetryCount,
           'Deferred: Gemini API HTTP 429 rate limit'
         );
