@@ -407,6 +407,7 @@ function invokeGeminiApi(payload, maxAttempts) {
       const response = UrlFetchApp.fetch(url, {
         method: 'post',
         contentType: 'application/json',
+        headers: { 'x-goog-api-key': config.geminiApiKey },
         payload: JSON.stringify(sanitizedPayload),
         muteHttpExceptions: true
       });

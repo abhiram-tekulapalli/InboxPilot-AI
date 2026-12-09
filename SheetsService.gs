@@ -540,6 +540,8 @@ function removeIrrelevantStubRow(rowNumber) {
   // Marking instead of deleting keeps row numbers stable for the rest of the
   // batch that captured them before this call; deleteRow would shift every
   // later row down one and make the next write land on the wrong email.
+  // Processing Status is column 23 and the summary is column 10 (see
+  // enqueueNewMessageIds).
   sheet.getRange(rowNumber, 23).setValue(PROCESSING_STATUSES.FAILED_PERMANENT);
   sheet.getRange(rowNumber, 10).setValue('[Ignored] Outgoing, draft or trashed message.');
 }
