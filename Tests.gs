@@ -314,7 +314,9 @@ function runAllVerificationTests(options) {
         const cRes = classifyEmailRecord(s, []);
         if (cRes.ok && cRes.record) {
           const rec = cRes.record;
-          saveClassifiedEmailRecord(rec);
+          // Classification assertions only; writing the sample here would put
+          // eight fake emails into the live Emails sheet and distort the
+          // dashboard, digest and daily reports.
           const prioOk = s.expectedPriority.indexOf(rec.priority) !== -1;
           // Ensure Promo email #5 is NOT marked CRITICAL despite "URGENT!! IMPORTANT" in subject
           const antiHypeOk = (s.messageId !== 'TEST_MSG_005_PROMO' || rec.priority !== 'CRITICAL');

@@ -398,7 +398,6 @@ function invokeGeminiApi(payload, maxAttempts) {
   }
 
   const attempts = Math.max(1, Math.min(maxAttempts || 2, 3));
-  let triedModelFallback = false;
 
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const url = GEMINI_API_BASE_URL + encodeURIComponent(activeModel) +
@@ -436,9 +435,9 @@ function invokeGeminiApi(payload, maxAttempts) {
         };
       }
 
-      // If model is deprecated / not found (HTTP 404) or unsupported on this tier, auto-discover working model once
-      if ((statusCode === 404 || statusCode === 400) && !triedModelFallback) {
-        triedModelFallback = true;
+      // If model is deprecated / not found (HTTP 404) or unsupported on this tier, auto-discover a working model once per execution.
+      if ((statusCode === 404 || statusCode === 400) && !geminiDiscoveryAttempted()) {
+        markGeminiDiscoveryAttempted();
         const discovery = discoverAndSaveWorkingGeminiModel();
         if (discovery.ok && discovery.selectedModel && discovery.selectedModel !== activeModel) {
           activeModel = discovery.selectedModel;
@@ -496,6 +495,19 @@ function invokeGeminiApi(payload, maxAttempts) {
     statusCode: 0,
     error: 'Exhausted Gemini API retry attempts.'
   };
+}
+
+/**
+ * Reports whether a model auto-discovery already ran in this execution, so a
+ * run of fifteen failing emails costs one discovery instead of fifteen.
+ * @return {boolean}
+ */
+function geminiDiscoveryAttempted() {
+  return globalThis.__geminiDiscoveryAttempted === true;
+}
+
+function markGeminiDiscoveryAttempted() {
+  globalThis.__geminiDiscoveryAttempted = true;
 }
 
 /**

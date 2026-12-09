@@ -528,15 +528,20 @@ function markEmailRowFailedOrRetry(rowNumber, newRetryCount, maxRetries, errorSu
 }
 
 /**
- * Deletes a queued stub row ONLY if the Gmail message is confirmed to be a SENT, DRAFT, or TRASH message
- * (never deletes user emails in Gmail; only cleans up irrelevant outgoing/draft stubs from the tracking sheet).
+ * Marks a queued stub row as ingested-but-irrelevant (the Gmail message is a
+ * SENT, DRAFT or TRASH message). The row is kept so later writes in the same
+ * batch keep their row numbers.
  * @param {number} rowNumber 1-based row number.
  */
 function removeIrrelevantStubRow(rowNumber) {
   if (!rowNumber || rowNumber <= 1) return;
   const ss = getDatabaseSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_NAMES.EMAILS);
-  sheet.deleteRow(rowNumber);
+  // Marking instead of deleting keeps row numbers stable for the rest of the
+  // batch that captured them before this call; deleteRow would shift every
+  // later row down one and make the next write land on the wrong email.
+  sheet.getRange(rowNumber, 23).setValue(PROCESSING_STATUSES.FAILED_PERMANENT);
+  sheet.getRange(rowNumber, 10).setValue('[Ignored] Outgoing, draft or trashed message.');
 }
 
 /**
