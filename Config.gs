@@ -27,12 +27,14 @@ const STATE_KEYS = {
 };
 
 const DEFAULT_CONFIG = {
+  // Must match the doc comment in GeminiService.gs:8. gemini-4-hydrogen is
+  // tried first; the remaining entries are fallbacks probed only when the
+  // previous one returns 404/400.
   GEMINI_MODEL: 'gemini-4-hydrogen',
   FALLBACK_GEMINI_MODELS: [
     'gemini-4-hydrogen',
-    'gemini-3.8-flash',
-    'gemini-3.1-flash-lite',
-    'gemini-2.5-flash'
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite'
   ],
   DIGEST_TIME: '20:30',
   TIMEZONE: 'Asia/Kolkata',

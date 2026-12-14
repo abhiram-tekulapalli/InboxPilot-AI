@@ -5,7 +5,8 @@
  * ============================================================================
  *
  * Security & Reliability Features:
- * - Configurable model via GEMINI_MODEL Script Property (default: gemini-2.5-flash).
+ * - Configurable model via GEMINI_MODEL Script Property (default:
+ *   gemini-4-hydrogen, with gemini-2.5-flash as the fallback).
  * - Structured JSON output via responseMimeType & responseSchema.
  * - Strict prompt-injection boundary treating email content as untrusted data.
  * - Controlled exponential backoff for transient 5xx errors; immediate graceful
@@ -314,21 +315,22 @@ function discoverAndSaveWorkingGeminiModel() {
     // Proceed to fallback list if ListModels fails
   }
 
-  // Preferred priority order of free-tier Flash/Hydrogen models
+  // Priority order: the configured model first, then models that are known
+  // to exist on the public Gemini API. Guessed version names are deliberately
+  // not listed here — anything else only enters the list if ListModels
+  // actually returned it for this key (see below).
   const priorityCandidates = [
     'gemini-4-hydrogen',
-    'gemini-3.8-flash',
-    'gemini-3.1-flash-lite',
-    'gemini-3.6-flash',
-    'gemini-3.5-flash-lite',
     'gemini-2.5-flash',
     'gemini-2.5-flash-lite'
   ];
 
-  // Append any other discovered flash models from the API
-  for (let d = 0; d < discoveredFlashModels.length; d++) {
-    if (priorityCandidates.indexOf(discoveredFlashModels[d]) === -1) {
-      priorityCandidates.push(discoveredFlashModels[d]);
+  // Append discovered flash/hydrogen models from ListModels, configured model first.
+  const configuredModel = config.geminiModel || DEFAULT_CONFIG.GEMINI_MODEL;
+  const discoveredOrdered = [configuredModel].concat(discoveredFlashModels);
+  for (let d = 0; d < discoveredOrdered.length; d++) {
+    if (priorityCandidates.indexOf(discoveredOrdered[d]) === -1) {
+      priorityCandidates.push(discoveredOrdered[d]);
     }
   }
 
@@ -337,7 +339,10 @@ function discoverAndSaveWorkingGeminiModel() {
     generationConfig: { responseMimeType: 'application/json' }
   };
 
-  for (let c = 0; c < priorityCandidates.length; c++) {
+  // Probe at most 4 candidates; a 401/403 means the key itself is bad, so
+  // stop rather than trying every model.
+  const maxCandidates = Math.min(priorityCandidates.length, 4);
+  for (let c = 0; c < maxCandidates; c++) {
     const candidateModel = priorityCandidates[c];
     const testUrl = GEMINI_API_BASE_URL + encodeURIComponent(candidateModel) +
       ':generateContent';
@@ -357,6 +362,14 @@ function discoverAndSaveWorkingGeminiModel() {
           selectedModel: candidateModel,
           availableModels: discoveredFlashModels,
           message: 'Auto-detected and saved active free-tier model: ' + candidateModel
+        };
+      }
+      if (code === 401 || code === 403) {
+        return {
+          ok: false,
+          selectedModel: '',
+          availableModels: discoveredFlashModels,
+          message: 'Gemini rejected the API key (HTTP ' + code + '); model discovery stopped.'
         };
       }
     } catch (err) {
